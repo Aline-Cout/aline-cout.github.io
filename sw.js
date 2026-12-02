@@ -3,14 +3,14 @@
  * só quando não há conexão. Nunca guarda respostas da API do Firebase
  * (contas e dados), apenas os arquivos do app, o SDK e as fontes.
  */
-const VERSION = 'revezo-1.0.4';
+const VERSION = 'revezo-1.0.5';
 const SHELL = [
-  'ROTINA.html',
+  './',
   'PRIVACIDADE.html',
-  'styles.css?v=revezo-1.0.4',
-  'core.js?v=revezo-1.0.4',
-  'app.js?v=revezo-1.0.4',
-  'firebase-config.js?v=revezo-1.0.4',
+  'styles.css?v=revezo-1.0.5',
+  'core.js?v=revezo-1.0.5',
+  'app.js?v=revezo-1.0.5',
+  'firebase-config.js?v=revezo-1.0.5',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png'
@@ -55,7 +55,7 @@ self.addEventListener('fetch', event => {
       const cached = await cache.match(req);
       if (cached) return cached;
       if (req.mode === 'navigate') {
-        const shell = await cache.match('ROTINA.html');
+        const shell = await cache.match('./');
         if (shell) return shell;
       }
       throw err;
@@ -66,7 +66,7 @@ self.addEventListener('fetch', event => {
 // Toque na notificação de lembrete: volta para o app (ou abre, se estiver fechado).
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL('ROTINA.html', self.registration.scope).href;
+  const target = new URL('./', self.registration.scope).href;
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus(); }

@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = C.escapeHTML;
 
-const APP_URL = 'https://aline-cout.github.io/rotina/ROTINA%20-%20V%20FINAL/ROTINA.html';
+const APP_URL = 'https://aline-cout.github.io/';
 // Preencha antes do lançamento (aparece em Privacidade e ajuda). Vazio = mostra o espaço reservado.
 const CONTACT_EMAIL = '';
 

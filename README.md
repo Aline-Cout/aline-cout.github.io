@@ -4,7 +4,7 @@
 
 App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase no plano gratuito Spark.
 
-👉 [Abrir o Revezo](https://aline-cout.github.io/rotina/ROTINA%20-%20V%20FINAL/ROTINA.html)
+👉 [Abrir o Revezo](https://aline-cout.github.io/)
 
 ## O que ele faz
 
@@ -41,11 +41,11 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 ### Antes do lançamento
 
 - Preencha o e-mail de contato em `app.js` (`CONTACT_EMAIL`) e em `PRIVACIDADE.html` (`[SEU E-MAIL DE CONTATO]`).
-- A cada nova versão, troque `revezo-1.0.4` em `ROTINA.html` e `sw.js` para os aparelhos receberem a atualização.
+- A cada nova versão, troque `revezo-1.0.5` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
 
 ## Arquivos
 
-- `ROTINA.html` — todas as telas (boas-vindas, cadastro, Hoje, Rotinas, Calendário, Ajustes, Excluir conta, Privacidade e ajuda).
+- `index.html` — o app, com todas as telas (boas-vindas, cadastro, Hoje, Rotinas, Calendário, Ajustes, Excluir conta, Privacidade e ajuda).
 - `core.js` — lógica pura e testável: escala, tarefas, sanitização, migração e sincronização.
 - `app.js` — interface, conta, sincronização e arrastar cartões.
 - `styles.css` — identidade Revezo (Tinta, Noite, Marfim, Areia, Latão; Instrument Serif + Geist), responsiva.
@@ -53,15 +53,18 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 - `firebase-config.js` — configuração pública do app Web (não é segredo; a proteção está nas regras).
 - `firestore.rules` — regras de acesso.
 - `PRIVACIDADE.html` — aviso de privacidade (LGPD).
+- `.nojekyll` — faz o GitHub Pages publicar pastas que começam com ponto, como `.well-known/` (necessária para o app Android na Play Store).
 - `tests/core.test.js` — testes automatizados.
 
 ## Desenvolvimento
 
 ```bash
 node --test tests/          # testes da lógica (Node 18+)
-python -m http.server 8000  # e abra http://localhost:8000/ROTINA.html
+python -m http.server 8000  # e abra http://localhost:8000/
 ```
 
 Para testar sem Firebase, deixe `firebase-config.js` como `window.ROUTINA_FIREBASE_CONFIG = {};` — o app entra em **modo local** (dados só no aparelho).
+
+O endereço antigo (`aline-cout.github.io/rotina/...`) redireciona para cá. Como o domínio é o mesmo, os dados guardados no aparelho continuam valendo.
 
 Quem usava a versão anterior ("Minha Rotina") tem os dados migrados automaticamente: escala, modelos, férias e histórico são preservados.
