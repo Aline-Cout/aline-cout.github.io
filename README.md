@@ -41,7 +41,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 ### Antes do lançamento
 
 - Preencha o e-mail de contato em `app.js` (`CONTACT_EMAIL`) e em `PRIVACIDADE.html` (`[SEU E-MAIL DE CONTATO]`).
-- A cada nova versão, troque `revezo-1.0.5` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
+- A cada nova versão, troque `revezo-1.0.6` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
 
 ## Arquivos
 
@@ -68,3 +68,7 @@ Para testar sem Firebase, deixe `firebase-config.js` como `window.ROUTINA_FIREBA
 O endereço antigo (`aline-cout.github.io/rotina/...`) redireciona para cá. Como o domínio é o mesmo, os dados guardados no aparelho continuam valendo.
 
 Quem usava a versão anterior ("Minha Rotina") tem os dados migrados automaticamente: escala, modelos, férias e histórico são preservados.
+
+---
+
+Revezo · Criação de **Aline Coutinho**.

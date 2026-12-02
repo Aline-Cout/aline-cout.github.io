@@ -453,3 +453,4 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 .remind-tag svg.bell{margin:0}
 .day-card svg.bell{color:var(--brass-text)}
 .field select{min-width:0}
+.signature{margin-top:20px;line-height:1.5}
