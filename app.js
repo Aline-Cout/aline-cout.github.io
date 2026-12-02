@@ -946,6 +946,27 @@ function renderAjustes() {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const AVATAR_NAME = { '': 'Automática', noite: 'Noite', latao: 'Latão', areia: 'Areia', marfim: 'Marfim', tinta: 'Tinta' };
+// Menu do perfil: tocar no avatar mostra quem está conectado e os atalhos
+// mais usados (editar perfil, ajustes e sair), como em outros apps.
+function openProfileMenu() {
+  const name = userName();
+  const sub = mode === 'local' ? 'Dados só neste aparelho' : (user && user.email) || '';
+  openSheet({
+    eyebrow: 'SUA CONTA', title: 'Seu perfil.',
+    html: `<div class="profile-head"><span class="avatar avatar-night avatar-lg" id="profileAvatar"></span><span class="grow"><strong>${esc(name || 'Adicionar seu nome')}</strong><small>${esc(sub)}</small></span></div>
+      <div class="opt-list">
+        <button type="button" class="opt" data-sheet="edit"><span>Editar perfil<small>Seu nome, estilo e cor do avatar</small></span><i class="chev" aria-hidden="true">›</i></button>
+        <button type="button" class="opt" data-sheet="settings"><span>Ajustes<small>Escala, lembretes, backup e privacidade</small></span><i class="chev" aria-hidden="true">›</i></button>
+        ${mode === 'cloud' ? '<button type="button" class="opt danger" data-sheet="out"><span>Sair da conta</span></button>' : ''}
+      </div><div class="sheet-actions"><button type="button" class="btn btn-sand" data-sheet="close">Fechar</button></div>`,
+    on: {
+      edit: () => editName(),
+      settings: () => { closeSheet(); navigate('ajustes'); },
+      out: () => { closeSheet(); signOut(false); }
+    }
+  });
+  paintAvatar($('profileAvatar'), userInitial(name), data.settings.avatar, data.settings.avatarIcon);
+}
 function editName(opts = {}) {
   let color = data.settings.avatar || '';
   let icon = data.settings.avatarIcon || '';
@@ -1224,6 +1245,7 @@ const ACTIONS = {
   'cal-next': () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar(); },
   'cal-day': el => { selectedDate = el.dataset.date; renderCalendar(); const b = $('calGrid').querySelector(`[data-date="${selectedDate}"]`); if (b) b.focus(); },
   'edit-name': () => editName(),
+  'profile-menu': openProfileMenu,
   'edit-mode': editMode,
   'edit-scale': editScale,
   'edit-anchor': editAnchor,
