@@ -454,3 +454,7 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 .day-card svg.bell{color:var(--brass-text)}
 .field select{min-width:0}
 .signature{margin-top:20px;line-height:1.5}
+/* Assinatura da autora em todas as telas */
+.welcome-sign{margin:6px 0 0;text-align:center;font-size:12px;letter-spacing:.04em;color:rgba(246,243,236,.55)}
+.flow-sign{margin:18px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+.view-sign{margin:32px 0 8px;opacity:.8}
