@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="styles.css?v=revezo-1.0.7">
+<link rel="stylesheet" href="styles.css?v=revezo-1.0.8">
 </head>
 <body>
 <noscript><p class="noscript">O Revezo precisa de JavaScript ativado para funcionar.</p></noscript>
@@ -48,7 +48,7 @@
   <p class="lead" id="loginLead">Entre com o e-mail e a senha da sua conta Revezo.</p>
   <form id="loginForm" class="form-stack" novalidate>
    <label class="field"><span>E-mail</span><input id="loginEmail" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
-   <label class="field"><span>Senha</span><input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="Sua senha"></label>
+   <label class="field"><span>Senha</span><span class="pw-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="Sua senha"><button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
    <button class="text-btn" type="button" data-action="reset-password">Esqueci minha senha</button>
    <p class="form-msg" id="loginMsg" role="status" aria-live="polite"></p>
    <div class="flow-actions"><button class="btn btn-night" type="submit" id="loginSubmit">Entrar</button><button class="text-btn center" type="button" data-action="go-signup">Ainda não tenho conta</button></div>
@@ -67,7 +67,7 @@
   <form id="signupForm" class="form-stack" novalidate>
    <label class="field"><span>Como podemos te chamar?</span><input id="signupName" type="text" autocomplete="given-name" required maxlength="60" placeholder="Seu nome"></label>
    <label class="field cloud-only"><span>E-mail</span><input id="signupEmail" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="voce@exemplo.com"></label>
-   <label class="field cloud-only"><span>Senha</span><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Mínimo de 8 caracteres" aria-describedby="pwHint"></label>
+   <label class="field cloud-only"><span>Senha</span><span class="pw-wrap"><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Mínimo de 8 caracteres" aria-describedby="pwHint"><button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
    <p class="hint cloud-only" id="pwHint">Use uma senha só para o Revezo, com letras e números.</p>
    <p class="form-msg" id="signupMsg" role="status" aria-live="polite"></p>
    <div class="flow-actions"><button class="btn btn-night" type="submit" id="signupSubmit">Continuar</button><p class="fine">Você pode excluir sua conta e seus dados quando quiser.</p><button class="text-btn center" type="button" data-action="go-welcome">Voltar</button></div>
@@ -218,7 +218,7 @@
      <button type="button" class="row-link danger" data-nav="excluir"><span id="deleteRowLabel">Excluir minha conta</span><i class="chev" aria-hidden="true">›</i></button>
     </div>
     <p class="fine center" id="syncDetail"></p>
-    <p class="fine center signature">Revezo · versão 1.0.7<br>Criação de Aline Coutinho</p>
+    <p class="fine center signature">Revezo · versão 1.0.8<br>Criação de Aline Coutinho</p>
    </div>
   </section>
 
@@ -234,7 +234,7 @@
    <p class="muted">Quer guardar uma cópia antes?</p>
    <button type="button" class="text-btn strong" data-action="export">Exportar backup agora</button>
    <form id="deleteForm" class="form-stack" novalidate>
-    <label class="field cloud-only"><span>Digite sua senha para confirmar</span><input id="deletePassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Sua senha"></label>
+    <label class="field cloud-only"><span>Digite sua senha para confirmar</span><span class="pw-wrap"><input id="deletePassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Sua senha"><button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <label class="check-row"><input type="checkbox" id="deleteConfirm"><span>Entendo que meus dados serão apagados para sempre.</span></label>
     <p class="form-msg" id="deleteMsg" role="status" aria-live="polite"></p>
     <div class="flow-actions"><button class="btn btn-danger" type="submit" id="deleteSubmit" disabled>Excluir minha conta</button><button class="text-btn center" type="button" data-nav="ajustes">Cancelar</button></div>
@@ -257,7 +257,7 @@
     <a class="row-link" href="https://github.com/Aline-Cout/aline-cout.github.io/issues/new?title=Sugest%C3%A3o%20Revezo" target="_blank" rel="noopener noreferrer"><span>Enviar sugestão<small>Abre uma página pública no GitHub. Não inclua dados pessoais.</small></span><i class="chev" aria-hidden="true">›</i></a>
    </div>
    <p class="fine">O Revezo ajuda a organizar rotinas e não substitui orientação profissional.</p>
-   <p class="fine center">Revezo · versão 1.0.7<br>Criação de Aline Coutinho</p>
+   <p class="fine center">Revezo · versão 1.0.8<br>Criação de Aline Coutinho</p>
   </section>
  </main>
 
@@ -284,8 +284,8 @@
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js" defer crossorigin="anonymous" integrity="sha384-aUtWR1iCiOCHS8pn1nKNXMZm3I/eDrV63IXWXgE+mHHqJfYTWYV+jGk0sCXz57+U"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js" defer crossorigin="anonymous" integrity="sha384-ZRqyA8Xkw0A6FmVya9A0Werzt9yjKKAp2TCzqVJjHK1O3oyb0z9jMxpkWPVoFtUm"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js" defer crossorigin="anonymous" integrity="sha384-jxdN9nS+cvQavyzo/bNcMoHfxvk0kWtPAfPDRq3EQ/wvbCVLNheaVIphKWMD4/g0"></script>
-<script src="firebase-config.js?v=revezo-1.0.7" defer></script>
-<script src="core.js?v=revezo-1.0.7" defer></script>
-<script src="app.js?v=revezo-1.0.7" defer></script>
+<script src="firebase-config.js?v=revezo-1.0.8" defer></script>
+<script src="core.js?v=revezo-1.0.8" defer></script>
+<script src="app.js?v=revezo-1.0.8" defer></script>
 </body>
 </html>

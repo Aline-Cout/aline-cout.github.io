@@ -464,3 +464,10 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 .profile-head small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .avatar-lg{width:52px;height:52px;font-size:20px}
 .opt .chev{color:var(--muted);font-style:normal;font-size:20px}
+/* Mostrar/ocultar senha */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:52px}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--muted);background:none;border:0;cursor:pointer}
+.pw-toggle:hover{color:var(--ink)}
+.pw-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pw-toggle[aria-pressed="true"]{color:var(--night)}

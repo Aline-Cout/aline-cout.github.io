@@ -61,6 +61,7 @@ function userName() { return data.settings.name || (user && user.displayName) ||
 // ============================================================
 const SCREENS = ['welcome', 'login', 'signup', 'onbMode', 'onbScale', 'verify', 'dataChoice', 'app'];
 function showScreen(id) {
+  hideAllPasswords();
   for (const s of SCREENS) $(s).hidden = s !== id;
   $('boot').classList.add('done');
   window.scrollTo(0, 0);
@@ -242,8 +243,16 @@ function isSynced() {
   if (writePending) return false;
   return store.get(K.base(user.uid)) === C.hash(C.canonical(data));
 }
-function signOut(force) {
-  if (mode !== 'cloud' || !auth) return;
+let signingOut = false;
+async function signOut(force) {
+  if (mode !== 'cloud' || !auth || signingOut) return;
+  // Antes de avisar, tenta enviar o que falta (por até 5 s) se houver conexão.
+  if (!force && cloudReady && !isSynced() && navigator.onLine) {
+    signingOut = true; toast('Sincronizando antes de sair…');
+    clearTimeout(writeTimer);
+    try { await Promise.race([writeCloud(), new Promise(r => setTimeout(r, 5000))]); } catch (e) { /* segue para o aviso */ }
+    signingOut = false;
+  }
   if (!force && cloudReady && !isSynced()) {
     openSheet({
       eyebrow: 'SAIR DA CONTA', title: 'Ainda sincronizando.',
@@ -255,7 +264,10 @@ function signOut(force) {
   // em aparelhos compartilhados, não deixamos a cópia local de quem saiu
   if (user && isSynced()) { store.del(K.data(user.uid)); store.del(K.base(user.uid)); }
   onboardingActive = false;
-  auth.signOut();
+  signingOut = true;
+  try { await auth.signOut(); toast('Você saiu da conta.'); }
+  catch (e) { toast('Não foi possível sair. Confira a conexão e tente de novo.'); }
+  finally { signingOut = false; }
 }
 
 // ============================================================
@@ -946,6 +958,20 @@ function renderAjustes() {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const AVATAR_NAME = { '': 'Automática', noite: 'Noite', latao: 'Latão', areia: 'Areia', marfim: 'Marfim', tinta: 'Tinta' };
+// Mostrar/ocultar senha. Volta a ocultar ao enviar o formulário (o gerenciador
+// de senhas do aparelho só oferece salvar campos do tipo "password").
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+function setPasswordVisible(btn, visible) {
+  const input = btn.parentElement.querySelector('input'); if (!input) return;
+  input.type = visible ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(visible));
+  btn.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+  btn.innerHTML = visible ? EYE_OFF : EYE;
+}
+function togglePassword(btn) { setPasswordVisible(btn, btn.getAttribute('aria-pressed') !== 'true'); }
+function hideAllPasswords() { $$('.pw-toggle').forEach(b => setPasswordVisible(b, false)); }
+
 // Menu do perfil: tocar no avatar mostra quem está conectado e os atalhos
 // mais usados (editar perfil, ajustes e sair), como em outros apps.
 function openProfileMenu() {
@@ -1246,6 +1272,7 @@ const ACTIONS = {
   'cal-day': el => { selectedDate = el.dataset.date; renderCalendar(); const b = $('calGrid').querySelector(`[data-date="${selectedDate}"]`); if (b) b.focus(); },
   'edit-name': () => editName(),
   'profile-menu': openProfileMenu,
+  'toggle-pw': togglePassword,
   'edit-mode': editMode,
   'edit-scale': editScale,
   'edit-anchor': editAnchor,
@@ -1254,6 +1281,7 @@ const ACTIONS = {
   'export': exportData
 };
 function bindEvents() {
+  document.addEventListener('submit', hideAllPasswords, true);
   document.addEventListener('click', e => {
     const card = e.target.closest('.card-task[data-task]');
     if (card) { if (drag.suppressClick) { e.preventDefault(); return; } openMoveSheet(card.dataset.date, card.dataset.task); return; }
@@ -1303,7 +1331,7 @@ function bindEvents() {
     const fn = sheetHandlers[b.dataset.sheet]; if (fn) fn(b, e);
   });
   sh.addEventListener('submit', e => { e.preventDefault(); const f = e.target.closest('[data-sheet-form]'); const fn = f && sheetHandlers[f.dataset.sheetForm]; if (fn) fn(f); });
-  sh.addEventListener('close', () => { sheetHandlers = {}; });
+  sh.addEventListener('close', () => { if (!sh.open) sheetHandlers = {}; });
   // arrastar
   $('board').addEventListener('pointerdown', onBoardPointerDown);
   $('board').addEventListener('contextmenu', e => { if (e.target.closest('.card-task')) e.preventDefault(); });
