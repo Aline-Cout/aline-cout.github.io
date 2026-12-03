@@ -25,7 +25,7 @@
     '12x36': { work: 1, rest: 1 }
   };
   const LIMITS = {
-    title: 120, detail: 240, name: 60, turno: 40,
+    title: 120, detail: 240, name: 60, turno: 40, place: 60, shiftNote: 160,
     tasksPerTemplate: 60, extrasPerDay: 60, historyDays: 400, cycleMax: 14
   };
 
@@ -121,7 +121,7 @@
     return { name: '', mode: 'unsure', preset: '24x72', work: 1, rest: 3, anchor: '', turno: '', avatar: '', avatarIcon: '', vacations: [] };
   }
   function emptyData() {
-    return { version: DATA_VERSION, settings: defaultSettings(), templates: { plantao: [], folga: [], comum: [] }, overrides: {}, checks: {}, dayExtras: {} };
+    return { version: DATA_VERSION, settings: defaultSettings(), templates: { plantao: [], folga: [], comum: [] }, overrides: {}, checks: {}, dayExtras: {}, shifts: {} };
   }
   function freshData(name, mode) {
     const d = emptyData();
@@ -206,6 +206,48 @@
     for (const [k, v] of Object.entries(o)) if (isDateStr(k) && DAY_TYPES.includes(v)) out[k] = v;
     return out;
   }
+  // Plantões extras: um por dia, com horário de início/fim, local, observação e se já foi pago.
+  function sanitizeShift(v) {
+    if (!v || typeof v !== 'object') return null;
+    const out = {
+      start: isTimeStr(v.start) ? v.start : '07:00',
+      end: isTimeStr(v.end) ? v.end : '19:00',
+      place: cleanText(v.place, LIMITS.place),
+      note: cleanText(v.note, LIMITS.shiftNote)
+    };
+    if (v.paid === true) out.paid = true;
+    return out;
+  }
+  function sanitizeShifts(x) {
+    const out = {};
+    if (!x || typeof x !== 'object') return out;
+    for (const [date, v] of Object.entries(x)) {
+      if (!isDateStr(date)) continue;
+      const sh = sanitizeShift(v);
+      if (sh) out[date] = sh;
+    }
+    return out;
+  }
+  // Duração em minutos; fim igual ou antes do início = vira a meia-noite (igual = 24 h).
+  function shiftMinutes(sh) {
+    if (!sh || !isTimeStr(sh.start) || !isTimeStr(sh.end)) return 0;
+    const m = t => { const [h, mi] = t.split(':').map(Number); return h * 60 + mi; };
+    let d = m(sh.end) - m(sh.start);
+    if (d <= 0) d += 1440;
+    return d;
+  }
+  function fmtHours(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    return m ? h + ' h ' + pad(m) : h + ' h';
+  }
+  // Resumo dos extras de um mês (month = "YYYY-MM").
+  function shiftSummary(data, month) {
+    const shifts = data.shifts || {};
+    const list = Object.keys(shifts).filter(d => d.slice(0, 7) === month).sort()
+      .map(date => ({ date, ...shifts[date], minutes: shiftMinutes(shifts[date]) }));
+    const paidCount = list.filter(x => x.paid).length;
+    return { list, count: list.length, minutes: list.reduce((a, x) => a + x.minutes, 0), paidCount, unpaidCount: list.length - paidCount };
+  }
   function sanitizeChecks(c) {
     const out = {};
     if (!c || typeof c !== 'object') return out;
@@ -253,13 +295,15 @@
       templates,
       overrides: sanitizeOverrides(r.overrides),
       checks: sanitizeChecks(r.checks),
-      dayExtras: sanitizeExtras(r.dayExtras)
+      dayExtras: sanitizeExtras(r.dayExtras),
+      shifts: sanitizeShifts(r.shifts)
     };
   }
   // Remove histórico muito antigo para manter o documento pequeno (cota gratuita).
   function pruneHistory(data, today) {
     const limit = addDays(today, -LIMITS.historyDays);
-    for (const key of ['checks', 'dayExtras', 'overrides']) {
+    for (const key of ['checks', 'dayExtras', 'overrides', 'shifts']) {
+      if (!data[key]) continue;
       for (const date of Object.keys(data[key])) if (date < limit) delete data[key][date];
     }
     return data;
@@ -300,7 +344,10 @@
     const diff = ((daysBetween(settings.anchor, date) % cycle) + cycle) % cycle;
     return diff < settings.work ? 'plantao' : 'folga';
   }
+  // Modelo de tarefas de cada tipo de dia (o plantão extra usa o de plantão).
+  function templateKey(type) { return type === 'extra' ? 'plantao' : type; }
   function dayType(data, date) {
+    if (data.shifts && data.shifts[date]) return 'extra';
     if (data.overrides[date]) return data.overrides[date];
     if (isVacation(data.settings, date)) return data.settings.mode === 'escala' ? 'folga' : 'comum';
     return autoType(data.settings, date) || 'comum';
@@ -316,7 +363,8 @@
     const out = [];
     for (let i = 0; i < (horizon || 120) && out.length < count; i++) {
       const d = addDays(from, i);
-      if (dayType(data, d) === 'plantao') out.push(d);
+      const ty = dayType(data, d);
+      if (ty === 'plantao' || ty === 'extra') out.push(d);
     }
     return out;
   }
@@ -332,7 +380,7 @@
   }
   function tasksForDay(data, date) {
     const type = dayType(data, date);
-    const base = (data.templates[type] || []).map(t => ({ ...t, extra: false }));
+    const base = (data.templates[templateKey(type)] || []).map(t => ({ ...t, extra: false }));
     const extra = (data.dayExtras[date] || []).map(t => ({ ...t, extra: true }));
     return [...base, ...extra]
       .map(t => { const st = getState(data, date, t.id); return { ...t, status: st.status, time: st.time || t.time }; })
@@ -359,7 +407,7 @@
       if (!extras.length) delete data.dayExtras[date];
       if (data.checks[date]) { delete data.checks[date][id]; if (!Object.keys(data.checks[date]).length) delete data.checks[date]; }
     } else {
-      const tpl = data.templates[dayType(data, date)] || [];
+      const tpl = data.templates[templateKey(dayType(data, date))] || [];
       const t = tpl.find(x => x.id === id);
       if (!t) return null;
       task = { ...t };
@@ -440,7 +488,7 @@
     cleanText, escapeHTML, greeting, firstName, newId, isId,
     defaultTemplates, defaultSettings, emptyData, freshData,
     sanitizeData, pruneHistory, canonical, hash, resolveSync, presetFor,
-    isVacation, autoType, dayType, cycleInfo, nextShifts, scaleLabel,
+    isVacation, autoType, dayType, templateKey, shiftMinutes, fmtHours, shiftSummary, cycleInfo, nextShifts, scaleLabel,
     getState, tasksForDay, setStatus, postpone, progress,
     REMIND_OPTIONS, reminderAt, reminderKey, dueReminders, remindLabel, buildICS
   };

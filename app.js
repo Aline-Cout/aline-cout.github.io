@@ -31,7 +31,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
 
-const TYPE_NAME = { plantao: 'Plantão', folga: 'Folga', comum: 'Dia comum' };
+const TYPE_NAME = { plantao: 'Plantão', folga: 'Folga', comum: 'Dia comum', extra: 'Plantão extra' };
 const MODE_NAME = { escala: 'Trabalho em escala', similar: 'Parecidos entre si', unsure: 'Ainda não sei' };
 const STATUS_NAME = { todo: 'A fazer', doing: 'Em foco', done: 'Feito' };
 const ICON_BELL = '<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>';
@@ -548,6 +548,7 @@ function renderUser() {
 function heroSubtitle(t, type) {
   const s = data.settings;
   const vac = s.vacations.find(v => t >= v.start && t <= v.end);
+  if (type === 'extra') return shiftLine(data.shifts[t]);
   if (data.overrides[t]) return 'Definido manualmente para hoje';
   if (vac) return `Férias até ${C.fmtDM(vac.end)}`;
   if (type === 'plantao') {
@@ -573,9 +574,9 @@ function renderHoje() {
   $('greeting').textContent = `${C.greeting(now.getHours())}${name ? ', ' + name : ''}.`;
 
   // cartão principal
-  const vac = C.isVacation(s, t) && !data.overrides[t];
+  const vac = C.isVacation(s, t) && !data.overrides[t] && type !== 'extra';
   const info = C.cycleInfo(s, t);
-  const showCycle = info && !data.overrides[t] && !vac && info.cycle <= 10;
+  const showCycle = info && !data.overrides[t] && !vac && type !== 'extra' && info.cycle <= 10;
   const hero = $('heroCard');
   hero.className = 'hero ' + type;
   let segs = '';
@@ -585,7 +586,8 @@ function renderHoje() {
   }
   let action = '';
   if (s.mode === 'escala' && !s.anchor) action = '<div class="hero-actions"><button type="button" class="text-btn" data-action="edit-scale">Definir minha escala</button></div>';
-  else if (!(data.templates[type] || []).length && !(data.dayExtras[t] || []).length) action = '<div class="hero-actions"><button type="button" class="text-btn" data-nav="rotinas">Montar a rotina deste tipo de dia</button></div>';
+  else if (type === 'extra') action = `<div class="hero-actions"><button type="button" class="text-btn" data-action="shift-edit" data-date="${t}">Editar o extra</button></div>`;
+  else if (!(data.templates[C.templateKey(type)] || []).length && !(data.dayExtras[t] || []).length) action = '<div class="hero-actions"><button type="button" class="text-btn" data-nav="rotinas">Montar a rotina deste tipo de dia</button></div>';
   hero.innerHTML = `<div class="hero-top"><span class="eyebrow">HOJE</span>${showCycle ? `<span class="mono">Dia ${info.index + 1} de ${info.cycle}</span>` : ''}</div>
     <h2 class="hero-type">${vac ? 'Férias' : TYPE_NAME[type]}</h2>
     <p class="hero-sub">${heroSubtitle(t, type)}</p>${segs}${action}`;
@@ -612,9 +614,9 @@ function renderHoje() {
 
   // próximos dias
   const rows = [1, 2, 3, 4].map(i => {
-    const d = C.addDays(t, i), ty = C.dayType(data, d), v = C.isVacation(s, d) && !data.overrides[d];
-    const tag = v ? '<span class="tag ferias">Férias</span>' : ty === 'plantao' ? '<span class="tag plantao">Plantão</span>' : `<span class="tag">${TYPE_NAME[ty]}</span>`;
-    return `<button type="button" class="nd-row ${ty === 'plantao' ? 'is-plantao' : ''}" data-action="open-date" data-date="${d}"><span class="nd-day">${C.weekdayShort(d)}, ${Number(d.slice(8))}</span>${tag}</button>`;
+    const d = C.addDays(t, i), ty = C.dayType(data, d), v = C.isVacation(s, d) && !data.overrides[d] && ty !== 'extra';
+    const tag = ty === 'extra' ? `<span class="tag extra">Extra · ${esc(data.shifts[d].start)}</span>` : v ? '<span class="tag ferias">Férias</span>' : ty === 'plantao' ? '<span class="tag plantao">Plantão</span>' : `<span class="tag">${TYPE_NAME[ty]}</span>`;
+    return `<button type="button" class="nd-row ${ty === 'plantao' || ty === 'extra' ? 'is-plantao' : ''}" data-action="open-date" data-date="${d}"><span class="nd-day">${C.weekdayShort(d)}, ${Number(d.slice(8))}</span>${tag}</button>`;
   }).join('');
   $('nextDays').innerHTML = `<p class="eyebrow" id="nextDaysTitle">PRÓXIMOS DIAS</p>${rows}`;
 }
@@ -916,10 +918,94 @@ function renderCalendar() {
     html += `<button type="button" class="${cls}" data-action="cal-day" data-date="${ds}" aria-pressed="${ds === selectedDate}" aria-label="${C.weekdayLong(ds)}, ${d} de ${C.MONTHS[calM]}: ${TYPE_NAME[ty]}${vac ? ', férias' : ''}${(data.dayExtras[ds] || []).length ? ', com atividade avulsa' : ''}${ds === t ? ', hoje' : ''}">${d}${(data.dayExtras[ds] || []).length ? '<i class="cal-extra" aria-hidden="true"></i>' : ''}</button>`;
   }
   $('calGrid').innerHTML = html;
+  renderShiftSummary();
   renderDayCard();
 }
+function monthKey() { return `${calY}-${String(calM + 1).padStart(2, '0')}`; }
+function shiftLine(sh) {
+  if (!sh) return '';
+  return `${esc(sh.start)} às ${esc(sh.end)} · ${C.fmtHours(C.shiftMinutes(sh))}${sh.place ? ' · ' + esc(sh.place) : ''}`;
+}
+function renderShiftSummary() {
+  const sum = C.shiftSummary(data, monthKey()), el = $('shiftSummary');
+  if (!sum.count) {
+    el.innerHTML = `<div><p class="eyebrow">PLANTÕES EXTRAS · ${C.MONTHS[calM].toUpperCase()}</p><p class="hint">Nenhum extra neste mês. Toque num dia e escolha “Plantão extra”.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div><p class="eyebrow">PLANTÕES EXTRAS · ${C.MONTHS[calM].toUpperCase()}</p>
+    <p class="ss-numbers"><b>${sum.count}</b> ${sum.count === 1 ? 'extra' : 'extras'} · <b>${C.fmtHours(sum.minutes)}</b>${sum.unpaidCount ? ` · <span class="ss-due">${sum.unpaidCount} a receber</span>` : ' · tudo recebido'}</p></div>
+    <button type="button" class="text-btn strong" data-action="shift-list">Ver extras</button>`;
+}
+function openShiftList() {
+  const body = () => {
+    const sum = C.shiftSummary(data, monthKey());
+    if (!sum.count) return '<p class="hint">Nenhum extra neste mês.</p>';
+    return `<p class="hint">${sum.count} ${sum.count === 1 ? 'extra' : 'extras'} · ${C.fmtHours(sum.minutes)} no total · ${sum.paidCount} ${sum.paidCount === 1 ? 'recebido' : 'recebidos'}, ${sum.unpaidCount} a receber</p>
+      <div class="opt-list">${sum.list.map(x => `<div class="opt shift-row">
+        <button type="button" class="shift-open" data-sheet="open" data-date="${x.date}"><span>${cap(C.weekdayShort(x.date))}, ${C.fmtDM(x.date)}<small>${shiftLine(x)}</small></span></button>
+        <button type="button" class="pay-chip ${x.paid ? 'on' : ''}" data-sheet="paid" data-date="${x.date}" aria-pressed="${!!x.paid}">${x.paid ? 'Recebido' : 'A receber'}</button>
+      </div>`).join('')}</div>`;
+  };
+  openSheet({
+    eyebrow: 'PLANTÕES EXTRAS', title: cap(C.MONTHS[calM]) + (calY !== new Date().getFullYear() ? ' ' + calY : '') + '.',
+    html: `<div data-shift-list>${body()}</div>`,
+    on: {
+      paid: el => {
+        const sh = data.shifts[el.dataset.date]; if (!sh) return;
+        if (sh.paid) delete sh.paid; else sh.paid = true;
+        save(); renderCalendar(); if (el.dataset.date === today()) renderHoje();
+        $('sheetBody').querySelector('[data-shift-list]').innerHTML = body();
+        const b = $('sheetBody').querySelector(`[data-sheet="paid"][data-date="${el.dataset.date}"]`); if (b) b.focus();
+      },
+      open: el => { closeSheet(); selectedDate = el.dataset.date; renderCalendar(); openShiftForm(el.dataset.date); }
+    }
+  });
+}
+function openShiftForm(d, isNew) {
+  const sh = data.shifts[d] || { start: '07:00', end: '19:00', place: '', note: '' };
+  const wd = C.weekdayLong(d);
+  openSheet({
+    eyebrow: isNew ? 'NOVO PLANTÃO EXTRA' : 'PLANTÃO EXTRA', title: `${cap(wd)}, ${C.fmtDM(d)}.`,
+    html: `<form class="form-stack" data-sheet-form="save" novalidate>
+      <div class="field-row">
+        <label class="field"><span>Início</span><input name="start" type="time" required value="${esc(sh.start)}"></label>
+        <label class="field"><span>Fim</span><input name="end" type="time" required value="${esc(sh.end)}"></label>
+      </div>
+      <p class="hint" data-dur>${C.fmtHours(C.shiftMinutes(sh))} de plantão${sh.end <= sh.start ? ' · termina no dia seguinte' : ''}</p>
+      <label class="field"><span>Local <small class="muted">(opcional)</small></span><input name="place" type="text" maxlength="${C.LIMITS.place}" value="${esc(sh.place)}" placeholder="Ex.: UPA Centro"></label>
+      <label class="field"><span>Observação <small class="muted">(opcional)</small></span><input name="note" type="text" maxlength="${C.LIMITS.shiftNote}" value="${esc(sh.note)}" placeholder="Ex.: cobrindo a escala da Ana"></label>
+      <label class="check-row"><input type="checkbox" name="paid" ${sh.paid ? 'checked' : ''}><span>Já recebi por este extra</span></label>
+      <p class="form-msg" data-msg role="status" aria-live="polite"></p>
+      <div class="sheet-actions two"><button type="button" class="btn btn-sand" data-sheet="close">Cancelar</button><button type="submit" class="btn btn-night">Salvar</button></div>
+      ${data.shifts[d] ? '<button type="button" class="text-btn center" data-sheet="remove">Remover o plantão extra</button>' : ''}
+    </form>`,
+    focus: 'input[name=start]',
+    on: {
+      save: form => {
+        const msg = form.querySelector('[data-msg]');
+        if (!C.isTimeStr(form.start.value) || !C.isTimeStr(form.end.value)) { msg.textContent = 'Informe o horário de início e de fim.'; msg.classList.add('error'); (C.isTimeStr(form.start.value) ? form.end : form.start).focus(); return; }
+        const v = { start: form.start.value, end: form.end.value, place: C.cleanText(form.place.value, C.LIMITS.place), note: C.cleanText(form.note.value, C.LIMITS.shiftNote) };
+        if (form.paid.checked) v.paid = true;
+        data.shifts[d] = v;
+        closeSheet(); save(); refreshDay(d);
+        toast(isNew ? 'Plantão extra adicionado.' : 'Plantão extra salvo.');
+      },
+      remove: () => {
+        const old = data.shifts[d]; if (!old) return;
+        delete data.shifts[d]; closeSheet(); save(); refreshDay(d);
+        toast('Plantão extra removido.', 'Desfazer', () => { data.shifts[d] = old; save(); refreshDay(d); });
+      }
+    }
+  });
+  const form = $('sheetBody').querySelector('form');
+  form.addEventListener('input', () => {
+    if (!C.isTimeStr(form.start.value) || !C.isTimeStr(form.end.value)) return;
+    const s2 = { start: form.start.value, end: form.end.value };
+    form.querySelector('[data-dur]').textContent = `${C.fmtHours(C.shiftMinutes(s2))} de plantão${s2.end <= s2.start ? ' · termina no dia seguinte' : ''}`;
+  });
+}
 function renderDayCard() {
-  const d = selectedDate, ty = C.dayType(data, d), tasks = C.tasksForDay(data, d), s = data.settings;
+  const d = selectedDate, ty = C.dayType(data, d), tasks = C.tasksForDay(data, d), s = data.settings, sh = data.shifts[d];
   const auto = C.autoType(s, d);
   const followLabel = s.mode === 'escala' && auto ? `Seguir a escala (${TYPE_NAME[auto]})` : `Seguir o padrão (${TYPE_NAME[C.isVacation(s, d) ? (s.mode === 'escala' ? 'folga' : 'comum') : 'comum']})`;
   const wd = C.weekdayLong(d);
@@ -927,8 +1013,15 @@ function renderDayCard() {
     <p class="hint">${tasks.length} ${tasks.length === 1 ? 'tarefa' : 'tarefas'} no dia${C.isVacation(s, d) ? ' · férias' : ''}</p>
     <label class="field"><span>Definir manualmente</span><select data-action-change="override" data-date="${d}">
       <option value="">${esc(followLabel)}</option>
-      ${C.DAY_TYPES.map(k => `<option value="${k}" ${data.overrides[d] === k ? 'selected' : ''}>${TYPE_NAME[k]}</option>`).join('')}
+      ${C.DAY_TYPES.map(k => `<option value="${k}" ${!sh && data.overrides[d] === k ? 'selected' : ''}>${TYPE_NAME[k]}</option>`).join('')}
+      <option value="extra" ${sh ? 'selected' : ''}>Plantão extra</option>
     </select></label>
+    ${sh ? `<div class="shift-box">
+      <div><p class="shift-time">${esc(sh.start)} às ${esc(sh.end)} <small>${C.fmtHours(C.shiftMinutes(sh))}</small></p>
+      ${sh.place ? `<p class="hint">${esc(sh.place)}</p>` : ''}${sh.note ? `<p class="hint">${esc(sh.note)}</p>` : ''}</div>
+      <div class="shift-box-actions"><button type="button" class="pay-chip ${sh.paid ? 'on' : ''}" data-action="shift-paid" data-date="${d}" aria-pressed="${!!sh.paid}">${sh.paid ? 'Recebido' : 'A receber'}</button>
+      <button type="button" class="text-btn strong" data-action="shift-edit" data-date="${d}">Editar</button></div>
+    </div>` : ''}
     ${tasks.length ? `<ul class="day-tasks">${tasks.map(x => x.extra
       ? `<li class="is-extra"><span>${esc(x.time || '—')}</span><button type="button" class="day-task-btn" data-action="day-extra-edit" data-date="${d}" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.title)}">${esc(x.title)}${x.time && x.remind !== undefined ? ICON_BELL : ''}<small>avulsa</small></button><button type="button" class="icon-btn sm" data-action="day-extra-del" data-date="${d}" data-id="${esc(x.id)}" aria-label="Excluir ${esc(x.title)}">${ICON_TRASH}</button></li>`
       : `<li><span>${esc(x.time || '—')}</span><span class="day-task-title">${esc(x.title)}${x.time && x.remind !== undefined ? ICON_BELL : ''}</span></li>`).join('')}</ul>` : ''}
@@ -1267,6 +1360,15 @@ const ACTIONS = {
   'tpl-edit': el => tplEdit(el.dataset.id),
   'tpl-del': el => tplDelete(el.dataset.id),
   'tpl-suggest': el => tplSuggest(Number(el.dataset.index)),
+  'shift-edit': el => openShiftForm(el.dataset.date),
+  'shift-list': openShiftList,
+  'shift-paid': el => {
+    const sh = data.shifts[el.dataset.date]; if (!sh) return;
+    if (sh.paid) delete sh.paid; else sh.paid = true;
+    save(); refreshDay(el.dataset.date);
+    toast(sh.paid ? 'Marcado como recebido.' : 'Marcado como a receber.');
+    const b = $('dayCard').querySelector('[data-action="shift-paid"]'); if (b) b.focus();
+  },
   'cal-prev': () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCalendar(); },
   'cal-next': () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar(); },
   'cal-day': el => { selectedDate = el.dataset.date; renderCalendar(); const b = $('calGrid').querySelector(`[data-date="${selectedDate}"]`); if (b) b.focus(); },
@@ -1313,8 +1415,16 @@ function bindEvents() {
     const a = e.target.dataset && e.target.dataset.actionChange;
     if (a === 'override') {
       const d = e.target.dataset.date;
+      if (e.target.value === 'extra') {
+        if (!data.shifts[d]) { openShiftForm(d, true); renderDayCard(); }
+        return;
+      }
+      const hadShift = data.shifts[d];
+      if (hadShift) delete data.shifts[d];
       if (C.DAY_TYPES.includes(e.target.value)) data.overrides[d] = e.target.value; else delete data.overrides[d];
-      save(); renderCalendar(); const sel = $('dayCard').querySelector('select'); if (sel) sel.focus();
+      save(); renderCalendar(); if (d === today()) renderHoje();
+      const sel = $('dayCard').querySelector('select'); if (sel) sel.focus();
+      if (hadShift) toast('Plantão extra removido.', 'Desfazer', () => { data.shifts[d] = hadShift; save(); renderCalendar(); if (d === today()) renderHoje(); });
     } else if (a === 'restore') restoreFile(e.target);
   });
   $('loginForm').addEventListener('submit', submitLogin);

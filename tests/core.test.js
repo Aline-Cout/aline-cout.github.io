@@ -104,7 +104,7 @@ test('sanitização: descarta campos desconhecidos, ids perigosos e tamanhos abu
     dayExtras: { '2026-11-18': Array.from({ length: 500 }, (_, i) => ({ id: 'e' + i, title: 'x' })) }
   };
   const d = C.sanitizeData(evil);
-  assert.deepEqual(Object.keys(d).sort(), ['checks', 'dayExtras', 'overrides', 'settings', 'templates', 'version']);
+  assert.deepEqual(Object.keys(d).sort(), ['checks', 'dayExtras', 'overrides', 'settings', 'shifts', 'templates', 'version']);
   assert.equal(d.settings.name.length, C.LIMITS.name);
   assert.equal(d.settings.mode, 'unsure');
   assert.equal(d.settings.work, C.LIMITS.cycleMax);
@@ -255,4 +255,41 @@ test('arquivo de agenda (.ics) com alarme e texto escapado', () => {
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
   assert.equal((ics.match(/BEGIN:VALARM/g) || []).length, 1);
   assert.ok(ics.split('\r\n').every(l => l.length <= 75));
+});
+
+test('plantão extra: tipo do dia, horas, modelo de plantão e resumo do mês', () => {
+  const d = escala();
+  d.shifts['2026-11-20'] = { start: '19:00', end: '07:00', place: 'UPA Centro', note: '', paid: true };
+  d.shifts['2026-11-24'] = { start: '07:00', end: '13:30', place: '', note: '' };
+  d.shifts['2026-12-02'] = { start: '08:00', end: '08:00', place: '', note: '' };
+  const s = C.sanitizeData(JSON.parse(JSON.stringify(d)));
+  assert.equal(C.dayType(s, '2026-11-20'), 'extra');
+  assert.equal(C.dayType(s, '2026-11-21'), 'folga');
+  // o extra usa as tarefas do modelo de plantão
+  assert.deepEqual(C.tasksForDay(s, '2026-11-20').map(t => t.id), C.tasksForDay(s, '2026-11-18').map(t => t.id));
+  assert.deepEqual(C.nextShifts(s, '2026-11-19', 3), ['2026-11-20', '2026-11-22', '2026-11-24']);
+  assert.equal(C.shiftMinutes(s.shifts['2026-11-20']), 720);
+  assert.equal(C.shiftMinutes(s.shifts['2026-11-24']), 390);
+  assert.equal(C.shiftMinutes(s.shifts['2026-12-02']), 1440);
+  assert.equal(C.fmtHours(390), '6 h 30');
+  assert.equal(C.fmtHours(720), '12 h');
+  const sum = C.shiftSummary(s, '2026-11');
+  assert.equal(sum.count, 2);
+  assert.equal(sum.minutes, 1110);
+  assert.equal(sum.paidCount, 1);
+  assert.equal(sum.unpaidCount, 1);
+  assert.equal(sum.list[0].place, 'UPA Centro');
+});
+
+test('plantão extra: dados inválidos são limpos', () => {
+  const s = C.sanitizeData({ version: 2, settings: {}, templates: {}, shifts: {
+    'nao-e-data': { start: '07:00', end: '19:00' },
+    '2026-11-20': { start: '25:00', end: 'x', place: '<b>' + 'a'.repeat(200), paid: 'sim' },
+    '2026-11-21': 'texto'
+  } });
+  assert.deepEqual(Object.keys(s.shifts), ['2026-11-20']);
+  assert.equal(s.shifts['2026-11-20'].start, '07:00');
+  assert.equal(s.shifts['2026-11-20'].end, '19:00');
+  assert.equal(s.shifts['2026-11-20'].place.length, 60);
+  assert.equal('paid' in s.shifts['2026-11-20'], false);
 });

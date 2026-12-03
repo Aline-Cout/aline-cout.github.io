@@ -471,3 +471,30 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 .pw-toggle:hover{color:var(--ink)}
 .pw-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pw-toggle[aria-pressed="true"]{color:var(--night)}
+
+/* ---------- Plantão extra ---------- */
+.cal-day.extra{background:var(--brass);color:var(--ink);font-weight:600}
+.cal-day.extra:hover{background:#C19A5C}
+.cal-day.extra.today{box-shadow:inset 0 0 0 2px var(--night),inset 0 0 0 4px var(--brass)}
+.cal-day.extra .cal-extra{background:var(--ink)}
+.cal-day.extra.override::before{display:none}
+.lg-e{background:var(--brass)}
+.hero.extra{background:linear-gradient(135deg,var(--night) 0%,var(--night-2) 100%);color:var(--ivory);box-shadow:var(--shadow),inset 0 0 0 2px var(--brass)}
+.badge.extra,.tag.extra{background:var(--brass);color:var(--ink);border-radius:7px;padding:3px 9px;font-weight:600}
+.shift-summary{margin-top:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shift-summary .text-btn{flex:none}
+.ss-numbers{margin:4px 0 0;font-size:14px}
+.ss-numbers b{font-weight:600}
+.ss-due{color:var(--brass-text);font-weight:600}
+.shift-box{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--brass);background:var(--sand-2);border-radius:var(--r-sm);padding:10px 12px}
+.shift-box p{margin:0}
+.shift-time{font-family:var(--mono);font-size:15px;font-weight:600}
+.shift-time small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:12.5px;margin-left:4px}
+.shift-box-actions{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.shift-box-actions .text-btn{padding:4px 0}
+.pay-chip{border:1.5px solid var(--brass);color:var(--brass-text);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;min-height:32px;flex:none}
+.pay-chip.on{background:var(--night);border-color:var(--night);color:var(--ivory)}
+.shift-row{display:flex;align-items:center;gap:10px}
+.shift-open{flex:1;text-align:left;min-width:0}
+.shift-open span{display:grid;gap:2px}
+.shift-open small{color:var(--muted);font-size:12.5px}

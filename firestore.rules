@@ -16,14 +16,15 @@ service cloud.firestore {
 
     function isValidAppData() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['version', 'settings', 'templates', 'overrides', 'checks', 'dayExtras'])
+      return d.keys().hasOnly(['version', 'settings', 'templates', 'overrides', 'checks', 'dayExtras', 'shifts'])
         && d.keys().hasAll(['version', 'settings', 'templates'])
         && d.version is int
         && d.settings is map
         && d.templates is map
         && (!('overrides' in d) || d.overrides is map)
         && (!('checks' in d) || d.checks is map)
-        && (!('dayExtras' in d) || d.dayExtras is map);
+        && (!('dayExtras' in d) || d.dayExtras is map)
+        && (!('shifts' in d) || d.shifts is map);
     }
 
     match /users/{userId}/appData/main {

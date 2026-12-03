@@ -13,6 +13,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 - **Lembretes, como numa agenda:** toda atividade com horário pode ter lembrete (na hora, 5, 10, 15, 30 min, 1 h ou 2 h antes). O aviso aparece como notificação do sistema com o app aberto ou minimizado (ative em Ajustes › Lembretes). Para ser avisado **com o app fechado**, use **Adicionar à agenda do celular** no cartão da atividade ou no dia do calendário: o app gera um evento `.ics` com alarme para o Google Agenda, Calendário do iPhone etc. Tudo grátis, sem servidor de push.
 - **Rotinas:** modelos de tarefas para Plantão, Folga e Dia comum, com sugestões e "Desfazer".
 - **Calendário:** mês com plantões, hoje, férias e ajustes manuais. Toque em qualquer dia para **incluir uma atividade só naquela data** (sem mudar a rotina), editar ou excluir. Dias com atividade avulsa ganham um ponto dourado.
+- **Plantão extra:** em qualquer dia do calendário, escolha **Plantão extra** em "Definir manualmente" e informe início, fim (pode virar a meia-noite), local e observação. O dia fica dourado, usa as tarefas do modelo de plantão e entra em "próximo plantão". O resumo do mês mostra quantos extras, o total de horas e quantos estão **a receber**; marque cada um como recebido ali ou no próprio dia.
 - **Perfil:** toque na bolinha com a sua inicial (ou no seu nome, no computador) para editar nome e avatar, abrir os Ajustes ou sair da conta.
 - **Ajustes:** nome, modo, escala, primeiro plantão, pausas e férias, backup e restauração, privacidade, sair e excluir a conta.
 - **Funciona offline:** tudo fica salvo no aparelho e sincroniza quando a conexão volta. Pode ser instalado na tela inicial.
@@ -42,7 +43,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 ### Antes do lançamento
 
 - Preencha o e-mail de contato em `app.js` (`CONTACT_EMAIL`) e em `PRIVACIDADE.html` (`[SEU E-MAIL DE CONTATO]`).
-- A cada nova versão, troque `revezo-1.0.8` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
+- A cada nova versão, troque `revezo-1.0.9` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
 
 ## Arquivos
 
