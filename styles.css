@@ -518,9 +518,8 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 .drag-ghost{transform-origin:center;border-radius:16px}
 .empty-col{border-radius:14px;background:transparent}
 
-.nd-list{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
-.nd-list::-webkit-scrollbar{display:none}
-.next-days .nd-row{flex:none;width:68px;min-height:86px;flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border:1px solid transparent;border-radius:18px;background:var(--sand-2);text-align:center}
+.nd-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 0 12px}
+.next-days .nd-row{width:auto;min-width:0;min-height:86px;flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border:1px solid transparent;border-radius:18px;background:var(--sand-2);text-align:center}
 .next-days .nd-row:first-of-type{border-top:1px solid transparent}
 .next-days .nd-row.is-plantao{background:var(--night);color:var(--ivory)}
 .next-days .nd-wd{font-size:11px;font-weight:500;opacity:.75}
@@ -549,3 +548,4 @@ svg.bell{width:11px;height:11px;margin-left:4px;vertical-align:-1px;stroke-width
 }
 
 .today-side,.next-days,.today-board{min-width:0}
+.next-days .nd-row .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
