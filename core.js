@@ -77,7 +77,7 @@
     try {
       const buf = new Uint32Array(2); (globalThis.crypto || {}).getRandomValues(buf);
       rand = buf[0].toString(36) + buf[1].toString(36);
-    } catch (e) { rand = Math.random().toString(36).slice(2); }
+    } catch { rand = Math.random().toString(36).slice(2); }
     return (prefix || 't') + Date.now().toString(36) + idCounter.toString(36) + rand.slice(0, 6);
   }
   const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;

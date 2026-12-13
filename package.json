@@ -1,0 +1,17 @@
+{
+  "name": "revezo",
+  "version": "1.0.9",
+  "private": true,
+  "description": "Revezo: plantões, folgas e rotina. PWA estático (GitHub Pages + Firebase Spark).",
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "lint": "eslint .",
+    "serve": "python3 -m http.server 8000",
+    "bump": "node scripts/bump-version.js"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
