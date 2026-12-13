@@ -43,7 +43,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 
 ### Antes do lançamento
 
-- Preencha o e-mail de contato em `app.js` (`CONTACT_EMAIL`) e em `PRIVACIDADE.html` (`[SEU E-MAIL DE CONTATO]`).
+- O e-mail de contato (`revezorotina@gmail.com`) está em `app.js` (`CONTACT_EMAIL`), em `index.html` e em `PRIVACIDADE.html`. Se mudar, troque nos três.
 - A cada nova versão, rode `npm run bump -- X.Y.Z`: ele troca a versão em `index.html`, `PRIVACIDADE.html`, `sw.js` e `package.json` para os aparelhos receberem a atualização.
 
 ## Arquivos
