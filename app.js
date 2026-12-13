@@ -616,15 +616,15 @@ function renderHoje() {
   const rows = [1, 2, 3, 4].map(i => {
     const d = C.addDays(t, i), ty = C.dayType(data, d), v = C.isVacation(s, d) && !data.overrides[d] && ty !== 'extra';
     const tag = ty === 'extra' ? `<span class="tag extra">Extra · ${esc(data.shifts[d].start)}</span>` : v ? '<span class="tag ferias">Férias</span>' : ty === 'plantao' ? '<span class="tag plantao">Plantão</span>' : `<span class="tag">${TYPE_NAME[ty]}</span>`;
-    return `<button type="button" class="nd-row ${ty === 'plantao' || ty === 'extra' ? 'is-plantao' : ''}" data-action="open-date" data-date="${d}"><span class="nd-day">${C.weekdayShort(d)}, ${Number(d.slice(8))}</span>${tag}</button>`;
+    return `<button type="button" class="nd-row ${ty === 'plantao' || ty === 'extra' ? 'is-plantao' : ''}" data-action="open-date" data-date="${d}"><span class="nd-wd">${C.weekdayShort(d)}</span><span class="nd-day">${Number(d.slice(8))}</span>${tag}</button>`;
   }).join('');
-  $('nextDays').innerHTML = `<p class="eyebrow" id="nextDaysTitle">PRÓXIMOS DIAS</p>${rows}`;
+  $('nextDays').innerHTML = `<p class="eyebrow" id="nextDaysTitle">PRÓXIMOS DIAS</p><div class="nd-list">${rows}</div>`;
 }
 function taskCard(x, date, st) {
   const bell = x.time && x.remind !== undefined;
   const label = `${x.title}${x.time ? ', ' + x.time : ''}${bell ? ', lembrete ' + C.remindLabel(x.remind).toLowerCase() : ''}. ${STATUS_NAME[st]}. Toque para mover.`;
   return `<button type="button" class="card-task ${st}${x.extra ? ' extra' : ''}" data-task="${esc(x.id)}" data-date="${date}" aria-label="${esc(label)}">
-    ${x.time ? `<span class="t-time">${esc(x.time)}${bell ? ICON_BELL : ''}</span>` : ''}<span class="t-title">${esc(x.title)}</span>${x.detail ? `<span class="t-detail">${esc(x.detail)}</span>` : ''}<i class="t-mark" aria-hidden="true"></i></button>`;
+    ${x.time ? `<span class="t-time">${esc(x.time)}${bell ? ICON_BELL : ''}</span>` : ''}<span class="t-title">${x.emoji ? `<span class="t-emoji" aria-hidden="true">${esc(x.emoji)}</span>` : ''}${esc(x.title)}</span>${x.detail ? `<span class="t-detail">${esc(x.detail)}</span>` : ''}<i class="t-mark" aria-hidden="true"></i></button>`;
 }
 function findTask(date, id) { return C.tasksForDay(data, date).find(x => x.id === id); }
 function moveTask(date, id, status, announce) {
@@ -658,7 +658,7 @@ function openMoveSheet(date, id) {
   });
 }
 // Atualiza campos de uma tarefa; lembrete removido quando o formulário não traz um.
-function applyTask(target, v) { delete target.remind; Object.assign(target, v); }
+function applyTask(target, v) { delete target.remind; delete target.emoji; Object.assign(target, v); }
 
 // ============================================================
 // Lembretes (notificações locais) e agenda do celular
@@ -839,7 +839,7 @@ function renderRotinas() {
   $('tplList').setAttribute('aria-label', `Tarefas do modelo ${TYPE_NAME[tplTab]}`);
   $('tplList').innerHTML = list.map(x => `<div class="tpl-row">
       <span class="t-time">${esc(x.time || '—')}</span>
-      <button type="button" class="tpl-main" data-action="tpl-edit" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.title)}"><strong>${esc(x.title)}</strong>${x.detail ? `<small>${esc(x.detail)}</small>` : ''}${x.time && x.remind !== undefined ? `<small class="remind-tag">${ICON_BELL} Lembrete ${C.remindLabel(x.remind).toLowerCase()}</small>` : ''}</button>
+      <button type="button" class="tpl-main" data-action="tpl-edit" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.title)}"><strong>${x.emoji ? esc(x.emoji) + ' ' : ''}${esc(x.title)}</strong>${x.detail ? `<small>${esc(x.detail)}</small>` : ''}${x.time && x.remind !== undefined ? `<small class="remind-tag">${ICON_BELL} Lembrete ${C.remindLabel(x.remind).toLowerCase()}</small>` : ''}</button>
       <button type="button" class="icon-btn" data-action="tpl-del" data-id="${esc(x.id)}" aria-label="Excluir ${esc(x.title)}">${ICON_TRASH}</button>
     </div>`).join('') || `<div class="empty-state">Nenhuma tarefa no modelo ${TYPE_NAME[tplTab] === 'Dia comum' ? 'de dia comum' : 'de ' + TYPE_NAME[tplTab].toLowerCase()} ainda.</div>`;
   const have = new Set(data.templates[tplTab].map(x => x.title.toLowerCase()));
@@ -858,6 +858,12 @@ function openTaskForm({ eyebrow, title, task, onSave, onDelete }) {
           ${C.REMIND_OPTIONS.map(m => `<option value="${m}" ${task && task.remind === m ? 'selected' : ''}>${C.remindLabel(m)}</option>`).join('')}
         </select></label>
       </div>
+      <div class="field emoji-field"><span>Emoji <small class="muted">(opcional)</small></span>
+        <input type="hidden" name="emoji" value="${esc(task ? task.emoji || '' : '')}">
+        <details class="emoji-pick"><summary><span class="emoji-now" data-emoji-now>${task && task.emoji ? esc(task.emoji) : '＋'}</span><span data-emoji-label>${task && task.emoji ? 'Trocar emoji' : 'Escolher emoji'}</span></summary>
+          ${C.EMOJI_GROUPS.map(([g, list]) => `<p class="emoji-group">${esc(g)}</p><div class="emoji-grid">${list.map(e => `<button type="button" data-sheet="emoji" data-emoji="${esc(e)}" aria-label="Emoji ${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}
+          <button type="button" class="text-btn center" data-sheet="emoji" data-emoji="">Sem emoji</button>
+        </details></div>
       <label class="field"><span>Detalhe <small class="muted">(opcional)</small></span><input name="detail" type="text" maxlength="${C.LIMITS.detail}" value="${esc(task ? task.detail || '' : '')}" placeholder="O que vale lembrar?"></label>
       <p class="form-msg" data-msg role="status" aria-live="polite"></p>
       <div class="sheet-actions two"><button type="button" class="btn btn-sand" data-sheet="close">Cancelar</button><button type="submit" class="btn btn-night">Salvar</button></div>
@@ -867,6 +873,7 @@ function openTaskForm({ eyebrow, title, task, onSave, onDelete }) {
     on: {
       save: form => {
         const v = { title: C.cleanText(form.title.value, C.LIMITS.title), time: C.isTimeStr(form.time.value) ? form.time.value : '', detail: C.cleanText(form.detail.value, C.LIMITS.detail) };
+        const emoji = C.cleanEmoji(form.emoji.value); if (emoji) v.emoji = emoji;
         const msg = form.querySelector('[data-msg]');
         if (!v.title) { msg.textContent = 'Dê um nome para a tarefa.'; msg.classList.add('error'); form.title.focus(); return; }
         const remind = form.remind.value === '' ? null : Number(form.remind.value);
@@ -876,6 +883,13 @@ function openTaskForm({ eyebrow, title, task, onSave, onDelete }) {
         }
         closeSheet(); onSave(v);
         if (v.remind !== undefined) offerNotifications();
+      },
+      emoji: btn => {
+        const form = btn.closest('form'), e = btn.dataset.emoji;
+        form.emoji.value = e;
+        form.querySelector('[data-emoji-now]').textContent = e || '＋';
+        form.querySelector('[data-emoji-label]').textContent = e ? 'Trocar emoji' : 'Escolher emoji';
+        btn.closest('details').open = false;
       },
       delete: () => { closeSheet(); onDelete(); }
     }

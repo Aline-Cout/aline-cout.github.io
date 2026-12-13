@@ -3,14 +3,14 @@
  * só quando não há conexão. Nunca guarda respostas da API do Firebase
  * (contas e dados), apenas os arquivos do app, o SDK e as fontes.
  */
-const VERSION = 'revezo-1.0.9';
+const VERSION = 'revezo-1.1.0';
 const SHELL = [
   './',
   'PRIVACIDADE.html',
-  'styles.css?v=revezo-1.0.9',
-  'core.js?v=revezo-1.0.9',
-  'app.js?v=revezo-1.0.9',
-  'firebase-config.js?v=revezo-1.0.9',
+  'styles.css?v=revezo-1.1.0',
+  'core.js?v=revezo-1.1.0',
+  'app.js?v=revezo-1.1.0',
+  'firebase-config.js?v=revezo-1.1.0',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png'

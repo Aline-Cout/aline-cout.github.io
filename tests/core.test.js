@@ -293,3 +293,19 @@ test('plantão extra: dados inválidos são limpos', () => {
   assert.equal(s.shifts['2026-11-20'].place.length, 60);
   assert.equal('paid' in s.shifts['2026-11-20'], false);
 });
+
+test('emoji do cartão: só pictogramas passam pela sanitização', () => {
+  assert.equal(C.cleanEmoji('🩺'), '🩺');
+  assert.equal(C.cleanEmoji('👨‍👩‍👧'), '👨‍👩‍👧');
+  assert.equal(C.cleanEmoji('❤️'), '❤️');
+  assert.equal(C.cleanEmoji('<b>'), '');
+  assert.equal(C.cleanEmoji('abc'), '');
+  assert.equal(C.cleanEmoji('🩺🩺🩺🩺🩺🩺🩺🩺🩺'), '');
+  assert.equal(C.cleanEmoji(42), '');
+  const d = C.freshData('A', 'escala');
+  d.templates.plantao = [{ id: 'p1', title: 'Mochila', emoji: '🎒' }, { id: 'p2', title: 'Chá', emoji: '<img>' }];
+  const s = C.sanitizeData(d);
+  assert.equal(s.templates.plantao.find(t => t.id === 'p1').emoji, '🎒');
+  assert.equal('emoji' in s.templates.plantao.find(t => t.id === 'p2'), false);
+  assert.ok(C.EMOJI_GROUPS.every(([, list]) => list.every(e => C.cleanEmoji(e) === e)));
+});

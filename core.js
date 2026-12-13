@@ -58,6 +58,15 @@
   }
 
   // ---------- Texto ----------
+  // Emoji opcional do cartão: só pictogramas (até 8 pontos de código), nunca texto livre.
+  const EMOJI_RE = /^[\p{Extended_Pictographic}\u200d\ufe0f\u20e3\u{1F3FB}-\u{1F3FF}]{1,8}$/u;
+  function cleanEmoji(v) { return typeof v === 'string' && EMOJI_RE.test(v.trim()) ? v.trim() : ''; }
+  const EMOJI_GROUPS = [
+    ['Plantão', ['🩺', '💊', '🏥', '🎒', '🥼', '☕', '💧', '🍱', '😴', '⏰', '🚌', '📋']],
+    ['Casa e rotina', ['🧹', '🧺', '🛒', '🍳', '🪴', '🐶', '📦', '🔑', '🧴', '🛏️', '🚿', '📞']],
+    ['Saúde e corpo', ['🏃', '🧘', '🏋️', '🚶', '🥗', '🍎', '💤', '🧠', '❤️', '🩹', '🦷', '👁️']],
+    ['Pessoas e lazer', ['👨‍👩‍👧', '👵', '🎬', '📚', '🎧', '✈️', '🎂', '🎮', '🏖️', '⛪', '🎨', '🌙']]
+  ];
   function cleanText(v, max) {
     if (typeof v !== 'string') return '';
     // remove caracteres de controle e limita tamanho
@@ -146,6 +155,8 @@
     };
     // lembrete só faz sentido com horário; minutos antes do horário
     if (out.time && REMIND_OPTIONS.includes(t.remind)) out.remind = t.remind;
+    const emoji = cleanEmoji(t.emoji);
+    if (emoji) out.emoji = emoji;
     return out;
   }
   function sanitizeList(list, prefix, max) {
@@ -490,6 +501,6 @@
     sanitizeData, pruneHistory, canonical, hash, resolveSync, presetFor,
     isVacation, autoType, dayType, templateKey, shiftMinutes, fmtHours, shiftSummary, cycleInfo, nextShifts, scaleLabel,
     getState, tasksForDay, setStatus, postpone, progress,
-    REMIND_OPTIONS, reminderAt, reminderKey, dueReminders, remindLabel, buildICS
+    REMIND_OPTIONS, cleanEmoji, EMOJI_GROUPS, reminderAt, reminderKey, dueReminders, remindLabel, buildICS
   };
 });

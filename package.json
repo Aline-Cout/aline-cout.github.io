@@ -1,6 +1,6 @@
 {
   "name": "revezo",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "private": true,
   "description": "Revezo: plantões, folgas e rotina. PWA estático (GitHub Pages + Firebase Spark).",
   "scripts": {
