@@ -12,8 +12,8 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = C.escapeHTML;
 
 const APP_URL = 'https://aline-cout.github.io/';
-// Preencha antes do lançamento (aparece em Privacidade e ajuda). Vazio = mostra o espaço reservado.
-const CONTACT_EMAIL = '';
+// Contato do projeto (aparece em Privacidade e ajuda). Vazio = mostra "Em breve".
+const CONTACT_EMAIL = 'revezorotina@gmail.com';
 
 const K = {
   data: uid => `revezo:data:${uid}`,
