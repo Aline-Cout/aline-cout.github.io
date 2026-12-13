@@ -11,6 +11,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 - **Cadastro em 3 passos:** nome, e-mail e senha; como são os seus dias (parecidos, em escala ou ainda não sei); tipo de escala (24x72, 24x48, 12x36 ou personalizada) e o próximo plantão, com a prévia do ciclo.
 - **Hoje:** saudação, cartão do dia (Plantão em azul-noite, Folga em areia, Dia comum), posição no ciclo, próximos dias e o quadro **A fazer → Em foco → Feito**. Arraste os cartões (mouse ou toque longo) ou toque em um cartão para movê-lo, adiar para amanhã, editar ou excluir.
 - **Lembretes, como numa agenda:** toda atividade com horário pode ter lembrete (na hora, 5, 10, 15, 30 min, 1 h ou 2 h antes). O aviso aparece como notificação do sistema com o app aberto ou minimizado (ative em Ajustes › Lembretes). Para ser avisado **com o app fechado**, use **Adicionar à agenda do celular** no cartão da atividade ou no dia do calendário: o app gera um evento `.ics` com alarme para o Google Agenda, Calendário do iPhone etc. Tudo grátis, sem servidor de push.
+- **Emoji nos cartões:** cada tarefa pode ter um emoji (escolha entre grupos prontos: plantão, casa e rotina, saúde, pessoas e lazer).
 - **Rotinas:** modelos de tarefas para Plantão, Folga e Dia comum, com sugestões e "Desfazer".
 - **Calendário:** mês com plantões, hoje, férias e ajustes manuais. Toque em qualquer dia para **incluir uma atividade só naquela data** (sem mudar a rotina), editar ou excluir. Dias com atividade avulsa ganham um ponto dourado.
 - **Plantão extra:** em qualquer dia do calendário, escolha **Plantão extra** em "Definir manualmente" e informe início, fim (pode virar a meia-noite), local e observação. O dia fica dourado, usa as tarefas do modelo de plantão e entra em "próximo plantão". O resumo do mês mostra quantos extras, o total de horas e quantos estão **a receber**; marque cada um como recebido ali ou no próprio dia.
@@ -79,4 +80,4 @@ Quem usava a versão anterior ("Minha Rotina") tem os dados migrados automaticam
 
 ---
 
-Revezo · Criação de **Aline Coutinho**.
+Revezo · Criado por **Aline Coutinho** 💙.
