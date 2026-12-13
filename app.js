@@ -26,9 +26,9 @@ const K = {
 };
 const LEGACY_KEYS = ['appSettings', 'appTemplates', 'appOverrides', 'appChecks', 'appDayExtras'];
 const store = {
-  get(k) { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+  get(k) { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
 };
 
 const TYPE_NAME = { plantao: 'Plantão', folga: 'Folga', comum: 'Dia comum', extra: 'Plantão extra' };
@@ -96,7 +96,7 @@ function boot() {
     auth.languageCode = 'pt-BR';
     db = firebase.firestore();
     auth.onAuthStateChanged(onAuth);
-  } catch (e) {
+  } catch {
     showMessage('Não foi possível iniciar.', 'Recarregue a página. Se o problema continuar, fale com a gente.');
   }
   registerSW();
@@ -113,7 +113,7 @@ function startLocal() {
 function readLegacy() {
   const v = store.get(K.legacy);
   if (v) return v;
-  if (!LEGACY_KEYS.some(k => { try { return localStorage.getItem(k) !== null; } catch (e) { return false; } })) return null;
+  if (!LEGACY_KEYS.some(k => { try { return localStorage.getItem(k) !== null; } catch { return false; } })) return null;
   return { version: 1, settings: store.get('appSettings'), templates: store.get('appTemplates'), overrides: store.get('appOverrides'), checks: store.get('appChecks'), dayExtras: store.get('appDayExtras') };
 }
 function registerSW() {
@@ -163,7 +163,7 @@ async function autoVerify(u) {
       await auth.currentUser.getIdToken(true);
       user = auth.currentUser; startCloud(); return;
     }
-  } catch (e) { /* sem conexão: mostra a tela de confirmação */ }
+  } catch { /* sem conexão: mostra a tela de confirmação */ }
   if (user && user.uid === u.uid) showVerify();
 }
 
@@ -209,8 +209,8 @@ async function submitSignup(e) {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
     user = cred.user;
     $('signupPassword').value = '';
-    try { await cred.user.updateProfile({ displayName: name }); } catch (err) { /* opcional */ }
-    try { await cred.user.sendEmailVerification({ url: APP_URL, handleCodeInApp: false }); } catch (err) { /* reenviável depois */ }
+    try { await cred.user.updateProfile({ displayName: name }); } catch { /* opcional */ }
+    try { await cred.user.sendEmailVerification({ url: APP_URL, handleCodeInApp: false }); } catch { /* reenviável depois */ }
     setMsg('signupMsg', '');
     goOnbMode();
   } catch (err) {
@@ -231,7 +231,7 @@ async function verifyCheck() {
       await auth.currentUser.getIdToken(true); // token novo com email_verified para as regras do Firestore
       user = auth.currentUser; startCloud();
     } else setMsg('verifyMsg', 'Ainda não encontramos a confirmação. Abra o link do e-mail e tente de novo.', true);
-  } catch (e) { setMsg('verifyMsg', 'Não foi possível conferir agora. Tente em instantes.', true); }
+  } catch { setMsg('verifyMsg', 'Não foi possível conferir agora. Tente em instantes.', true); }
 }
 async function verifyResend() {
   if (!user) return;
@@ -250,7 +250,7 @@ async function signOut(force) {
   if (!force && cloudReady && !isSynced() && navigator.onLine) {
     signingOut = true; toast('Sincronizando antes de sair…');
     clearTimeout(writeTimer);
-    try { await Promise.race([writeCloud(), new Promise(r => setTimeout(r, 5000))]); } catch (e) { /* segue para o aviso */ }
+    try { await Promise.race([writeCloud(), new Promise(r => setTimeout(r, 5000))]); } catch { /* segue para o aviso */ }
     signingOut = false;
   }
   if (!force && cloudReady && !isSynced()) {
@@ -266,7 +266,7 @@ async function signOut(force) {
   onboardingActive = false;
   signingOut = true;
   try { await auth.signOut(); toast('Você saiu da conta.'); }
-  catch (e) { toast('Não foi possível sair. Confira a conexão e tente de novo.'); }
+  catch { toast('Não foi possível sair. Confira a conexão e tente de novo.'); }
   finally { signingOut = false; }
 }
 
@@ -509,7 +509,7 @@ function navigate(view, opts = {}) {
 function maybeDeleteIntent() {
   if (!deleteIntent) return;
   deleteIntent = false;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ }
   navigate('excluir');
 }
 function renderAll() { renderUser(); navigate(currentView, { focus: false, keepScroll: true }); }
@@ -680,7 +680,7 @@ function notifyStatus() {
 async function enableNotifications() {
   if (!notifySupported()) { toast(notifyStatus().text); return false; }
   let perm = Notification.permission;
-  if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; } }
+  if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch { perm = 'denied'; } }
   if (perm !== 'granted') { toast('Sem permissão para notificar. Você pode liberar nas configurações do site.'); if (currentView === 'ajustes') renderAjustes(); return false; }
   store.set(NOTIFY_KEY, true);
   showSystemNotification('Lembretes ativados', 'Vamos avisar no horário das atividades com lembrete.', 'revezo-teste');
@@ -703,7 +703,7 @@ function offerNotifications() {
 }
 function showSystemNotification(title, body, tag) {
   const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: 'pt-BR', data: { url: location.href.split('#')[0] } };
-  const fallback = () => { try { new Notification(title, opts); } catch (e) { /* Android exige service worker */ } };
+  const fallback = () => { try { new Notification(title, opts); } catch { /* Android exige service worker */ } };
   if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
     navigator.serviceWorker.getRegistration().then(reg => { if (reg && reg.showNotification) reg.showNotification(title, opts).catch(fallback); else fallback(); }).catch(fallback);
   } else fallback();
@@ -720,7 +720,7 @@ function checkReminders() {
     const body = r.date === today() ? when : `${when} de ${C.weekdayLong(r.date)}`;
     const focused = document.visibilityState === 'visible' && document.hasFocus();
     if (notifyOn() && !focused) showSystemNotification(r.task.title, body + (r.task.detail ? `\n${r.task.detail}` : ''), r.key);
-    if (document.visibilityState === 'visible') { toast(`Lembrete: ${r.task.title} · ${when}`); if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch (e) { /* ignore */ } }
+    if (document.visibilityState === 'visible') { toast(`Lembrete: ${r.task.title} · ${when}`); if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch { /* ignore */ } }
   }
 }
 function exportToCalendar(events, name) {
@@ -798,7 +798,7 @@ function startDrag() {
   g.style.width = r.width + 'px';
   document.body.appendChild(g); s.ghost = g;
   s.card.classList.add('is-dragging'); document.body.classList.add('dragging');
-  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* ignore */ }
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch { /* ignore */ }
   positionGhost(); updateDropTarget();
 }
 function positionGhost() { const s = drag.s; if (s && s.ghost) s.ghost.style.transform = `translate(${s.x - s.dx}px, ${s.y - s.dy}px) rotate(-4deg)`; }
@@ -1241,7 +1241,7 @@ function restoreFile(input) {
   const reader = new FileReader();
   reader.onload = () => {
     let raw;
-    try { raw = JSON.parse(reader.result); } catch (e) { toast('Não foi possível ler esse arquivo.'); return; }
+    try { raw = JSON.parse(reader.result); } catch { toast('Não foi possível ler esse arquivo.'); return; }
     if (!raw || !['Revezo', 'Minha Rotina'].includes(raw.app) || !raw.settings || !raw.templates) { toast('Esse arquivo não é um backup do Revezo.'); return; }
     const restored = C.sanitizeData(raw);
     const when = typeof raw.exportedAt === 'string' && C.isDateStr(raw.exportedAt.slice(0, 10)) ? ` de ${C.fmtDM(raw.exportedAt.slice(0, 10))}` : '';

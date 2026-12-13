@@ -32,7 +32,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 | Aparelho compartilhado | Ao sair com tudo sincronizado, a cópia local é apagada. |
 | Cota gratuita | Histórico com mais de ~13 meses é podado; limites por lista evitam documentos grandes. |
 
-### ⚠️ Passos no Console do Firebase (só a dona do projeto pode fazer)
+### Passos no Console do Firebase (só a dona do projeto pode fazer)
 
 1. **Publicar as regras novas:** Firestore Database › Regras › cole o conteúdo de [`firestore.rules`](firestore.rules) › Publicar.
 2. **Restringir a chave da API:** Google Cloud Console › APIs e serviços › Credenciais › a chave do app Web › *Restrições de aplicativo: referenciadores HTTP* → `https://aline-cout.github.io/*` (e `http://localhost/*` para testes). Em *Restrições de API*, deixe só Identity Toolkit, Token Service e Cloud Firestore.
@@ -43,7 +43,7 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 ### Antes do lançamento
 
 - Preencha o e-mail de contato em `app.js` (`CONTACT_EMAIL`) e em `PRIVACIDADE.html` (`[SEU E-MAIL DE CONTATO]`).
-- A cada nova versão, troque `revezo-1.0.9` em `index.html`, `PRIVACIDADE.html` e `sw.js` para os aparelhos receberem a atualização.
+- A cada nova versão, rode `npm run bump -- X.Y.Z`: ele troca a versão em `index.html`, `PRIVACIDADE.html`, `sw.js` e `package.json` para os aparelhos receberem a atualização.
 
 ## Arquivos
 
@@ -57,13 +57,19 @@ App Web gratuito (PWA), publicado no GitHub Pages e sincronizado pelo Firebase n
 - `PRIVACIDADE.html` — aviso de privacidade (LGPD).
 - `.nojekyll` — faz o GitHub Pages publicar pastas que começam com ponto, como `.well-known/` (necessária para o app Android na Play Store).
 - `tests/core.test.js` — testes automatizados.
+- `scripts/bump-version.js` — atualiza a versão em todos os arquivos.
+- `package.json`, `eslint.config.js`, `.github/workflows/ci.yml` — testes, lint e integração contínua.
 
 ## Desenvolvimento
 
 ```bash
-node --test tests/          # testes da lógica (Node 18+)
-python -m http.server 8000  # e abra http://localhost:8000/
+npm install     # só para o lint (o app em si não tem dependências)
+npm test        # testes da lógica (Node 18+)
+npm run lint    # ESLint
+npm run serve   # abre em http://localhost:8000/
 ```
+
+A cada push, o GitHub Actions (gratuito) roda lint e testes.
 
 Para testar sem Firebase, deixe `firebase-config.js` como `window.ROUTINA_FIREBASE_CONFIG = {};` — o app entra em **modo local** (dados só no aparelho).
 
